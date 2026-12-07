@@ -1,0 +1,54 @@
+# Home Assistant add-on: price proxy of PriceShift (Nord Pool, ENTSO-E or Energy-Charts) in its own container
+# (c) mattik-gh - https://github.com/mattik-gh - License: GNU Affero General Public License v3.0
+# Own version of the add-on (0.x during development, 1.0.0 when published). The version of the proxy in it is in
+# CHANGELOG.md and in the start line of the log
+name: PriceShift proxy
+version: "1.0.0"
+slug: priceshift_proxy
+description: Day-ahead electricity prices from Nord Pool, ENTSO-E or Energy-Charts for the PriceShift script. For use in your own network.
+url: https://github.com/mattik-gh/priceshift-proxy-for-ha
+arch:
+  - aarch64
+  - amd64
+startup: application
+boot: auto
+# The base image has its own init (s6-overlay)
+init: false
+# Only for the address of Home Assistant in the log (network info of the Supervisor)
+hassio_api: true
+# Status page in Home Assistant (Ingress, only for logged-in users, the port is not open to the network)
+ingress: true
+ingress_port: 8099
+# Sidebar (Show in sidebar on the page of the add-on): icon and a short name
+panel_icon: mdi:flash
+panel_title: PriceShift
+# Watchdog (when on): the status page answers that the proxy answers (port in the container: works also when the ports
+# of the proxy are changed or closed in the configuration)
+watchdog: http://[HOST]:8099/health
+# Certificates of Home Assistant (/ssl, read only) for HTTPS
+map:
+  - ssl
+# HTTP and HTTPS (HTTPS only with tls: true). A port can be closed in the configuration (Network: empty)
+# Default ports 8780 and 8743 (like 80 and 443): not registered (IANA) and seldom used, unlike 8080 and 8443
+ports:
+  8780/tcp: 8780
+  8743/tcp: 8743
+options:
+  source: nordpool
+  recheck: true
+  key_required: true
+  tls: false
+  certfile: fullchain.pem
+  keyfile: privkey.pem
+schema:
+  source: list(nordpool|entso|energycharts)
+  # Areas of all sources: the first 21 with all, then CZ ... GR with ENTSO-E and Energy-Charts, MK only ENTSO-E and
+  # CH only Energy-Charts (checked at the start, see run.sh)
+  area: list(FI|SE1|SE2|SE3|SE4|NO1|NO2|NO3|NO4|NO5|DK1|DK2|EE|LV|LT|DE-LU|NL|BE|FR|AT|PL|CZ|SK|HU|SI|HR|RS|ME|ES|IT-NORD|IT-CNOR|IT-CSUD|IT-SUD|IT-SICI|IT-SARD|IT-CALA|RO|BG|GR|MK|CH)
+  entso_token: password?
+  key_required: bool
+  key: match(^[0-9a-zA-Z]{4}-[0-9a-zA-Z]{4}-[0-9a-zA-Z]{4}$)?
+  recheck: bool
+  tls: bool
+  certfile: str
+  keyfile: str

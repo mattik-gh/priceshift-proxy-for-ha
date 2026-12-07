@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+<!-- Amber (close to the theme Sand of PriceShift): prices of the day, the cheapest ones highlighted, lightning bolt --><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4c26b"/><stop offset="1" stop-color="#e0904a"/></linearGradient></defs>
+<rect x="4" y="4" width="120" height="120" rx="26" fill="url(#g)"/>
+<rect x="20" y="62" width="12" height="44" rx="3" fill="#fffaf0"/><rect x="36" y="78" width="12" height="28" rx="3" fill="#7a5838"/>
+<rect x="52" y="86" width="12" height="20" rx="3" fill="#7a5838"/><rect x="68" y="70" width="12" height="36" rx="3" fill="#fffaf0"/>
+<rect x="84" y="50" width="12" height="56" rx="3" fill="#fffaf0"/><rect x="100" y="58" width="12" height="48" rx="3" fill="#fffaf0"/>
+<path d="M71 14 L45 56 H62 L54 82 L84 38 H66 Z" fill="#ffffff" stroke="#c97a3a" stroke-width="4" stroke-linejoin="round"/></svg>

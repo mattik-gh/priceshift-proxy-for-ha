@@ -1,0 +1,228 @@
+<!doctype html>
+<!--
+  (c) mattik-gh - https://github.com/mattik-gh
+  License: GNU Affero General Public License v3.0
+  Part of PriceShift: https://github.com/mattik-gh/priceshift-for-shelly
+
+  Status page of the add-on (Ingress): the technical state of the proxy and of its price source. No prices here
+  (they belong to the main script). Updated every minute. Finnish or English by the language of the browser.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PriceShift proxy</title>
+<style>
+  :root {
+    --bg: #f6f2ea; --card: #fffdf9; --tx: #3b2f25; --mut: #7a6a5a; --ln: #e6dccb;
+    --acc: #c97a3a; --ok: #2e7d32; --bad: #c62828; --warn: #b26a00; --code: #f1e9dc;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1a17; --card: #26231f; --tx: #eee6da; --mut: #a8998a; --ln: #3a352e;
+      --acc: #e0a54f; --ok: #66bb6a; --bad: #ef5350; --warn: #ffb74d; --code: #2f2b26;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--tx); font: 15px/1.45 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 16px; }
+  header { display: flex; align-items: center; gap: 14px; margin: 4px 0 16px; }
+  header svg { width: 52px; height: 52px; flex: none; }
+  /* Right edge as the contents of the cards (their padding), on the line of the title */
+  #back { margin: 5px 16px 0 auto; align-self: flex-start; color: var(--acc); text-decoration: none; white-space: nowrap; }
+  h1 { font-size: 1.35em; margin: 0; }
+  .sub { color: var(--mut); font-size: .9em; }
+  .card { background: var(--card); border: 1px solid var(--ln); border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; }
+  h2 { font-size: 1em; margin: 0 0 10px; color: var(--acc); }
+  table { width: 100%; border-collapse: collapse; }
+  td, th { text-align: left; padding: 5px 8px 5px 0; vertical-align: top; border-bottom: 1px solid var(--ln); }
+  th { color: var(--mut); font-weight: normal; font-size: .9em; }
+  tr:last-child td { border-bottom: none; }
+  td:first-child { color: var(--mut); width: 45%; }
+  .grid td:first-child { color: inherit; width: auto; }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-weight: 600; font-size: .9em; color: #fff; }
+  .ok { background: var(--ok); } .bad { background: var(--bad); } .warn { background: var(--warn); }
+  .addr { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  code { background: var(--code); padding: 6px 8px; border-radius: 6px; word-break: break-all; font-size: .92em; flex: 1 1 320px; }
+  button { background: var(--acc); color: #fff; border: 0; border-radius: 8px; padding: 7px 14px; font: inherit; cursor: pointer; }
+  button.alt { background: transparent; color: var(--acc); border: 1px solid var(--acc); }
+  .err { color: var(--bad); }
+  footer { color: var(--mut); font-size: .85em; text-align: center; margin: 8px 0 20px; }
+  @media (max-width: 520px) { td:first-child { width: 50%; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <svg viewBox="0 0 128 128" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4c26b"/><stop offset="1" stop-color="#e0904a"/></linearGradient></defs>
+      <rect x="4" y="4" width="120" height="120" rx="26" fill="url(#g)"/>
+      <rect x="20" y="62" width="12" height="44" rx="3" fill="#fffaf0"/><rect x="36" y="78" width="12" height="28" rx="3" fill="#7a5838"/>
+      <rect x="52" y="86" width="12" height="20" rx="3" fill="#7a5838"/><rect x="68" y="70" width="12" height="36" rx="3" fill="#fffaf0"/>
+      <rect x="84" y="50" width="12" height="56" rx="3" fill="#fffaf0"/><rect x="100" y="58" width="12" height="48" rx="3" fill="#fffaf0"/>
+      <path d="M71 14 L45 56 H62 L54 82 L84 38 H66 Z" fill="#fff" stroke="#c97a3a" stroke-width="4" stroke-linejoin="round"/></svg>
+    <div><h1 id="title">PriceShift proxy</h1><div class="sub" id="ver"></div></div>
+    <a id="back" target="_top" data-t="back" hidden></a>
+  </header>
+
+  <section class="card"><h2 data-t="state"></h2><table id="state"></table></section>
+
+  <section class="card"><h2 data-t="address"></h2>
+    <div class="addr"><code id="addr">-</code>
+      <button class="alt" id="show" data-t="show"></button><button id="copy" data-t="copy"></button></div>
+    <div class="sub" style="margin-top:8px"><span data-t="addrHelp"></span> <span id="addrNote"></span></div>
+  </section>
+
+  <section class="card"><h2 data-t="cache"></h2><table class="grid" id="days"></table></section>
+  <section class="card"><h2 data-t="fetch"></h2><table id="fetch"></table></section>
+  <section class="card"><h2 data-t="errors"></h2><table id="errors"></table></section>
+
+  <footer><span id="upd"></span><br>(c) mattik-gh, AGPL-3.0 -
+    <a href="https://github.com/mattik-gh/priceshift-proxy-for-ha" target="_blank" rel="noopener" style="color:inherit">github.com/mattik-gh/priceshift-proxy-for-ha</a></footer>
+</main>
+<script>
+/** Language of the user in Home Assistant: it sets the lang of its page, and this page is in a frame of it at the same
+ *  address. Otherwise (the page opened directly) the language of the browser */
+function language() {
+  try {
+    if (window.top !== window && window.top.document.documentElement.lang) {
+      return window.top.document.documentElement.lang;
+    }
+  } catch (e) {
+    //Not at the same address: no access to the page of Home Assistant
+  }
+  return navigator.language || '';
+}
+const FI = language().toLowerCase().startsWith('fi');
+const T = {
+  title: ['PriceShift proxy', 'PriceShift hintaproxy'], state: ['Overview', 'Yleistä'], address: ['Address for fetching the prices', 'Osoite hintojen hakuun'],
+  addrHelp: ['Set this address in the settings of the price control script on your Shelly devices.',
+    'Aseta tämä osoite Shelly-laitteiden PriceShift-skriptin asetuksiin.'],
+  cache: ['Prices in the cache', 'Hinnat välimuistissa'], fetch: ['Requests to the price source', 'Haut hintalähteestä'],
+  errors: ['Errors', 'Virheet'],
+  show: ['Show', 'Näytä'], hide: ['Hide', 'Piilota'], copy: ['Copy', 'Kopioi'], copied: ['Copied', 'Kopioitu'],
+  status: ['Status', 'Tila'], ok: ['OK', 'Kunnossa'], error: ['Error', 'Virhe'], starting: ['Starting', 'Käynnistyy'],
+  noanswer: ['The proxy does not answer', 'Proxy ei vastaa'], settingErr: ['Settings error', 'Asetusvirhe'],
+  source: ['Price source and area', 'Hintalähde ja alue'], tz: ['Time zone of the area', 'Alueen aikavyöhyke'],
+  key: ['Key required', 'Avain vaaditaan'], https: ['HTTPS', 'HTTPS'], recheck: ['Check before midnight', 'Tarkistus ennen keskiyötä'],
+  yes: ['yes', 'kyllä'], no: ['no', 'ei'], on: ['on', 'päällä'], off: ['off', 'pois'],
+  day: ['Delivery day (CET)', 'Toimituspäivä (CET)'], prices: ['Prices', 'Hintoja'], period: ['Period (local time)', 'Ajanjakso (paikallinen aika)'],
+  fetched: ['Fetched', 'Haettu'], slot: ['Slot', 'Jakso'], none: ['No prices yet', 'Ei vielä hintoja'],
+  lastOk: ['Latest successful request', 'Viimeisin onnistunut haku'], durReq: ['Duration of the request', 'Haun kesto'],
+  durParse: ['Duration of the parsing', 'Jäsennyksen kesto'],
+  size: ['Size of the answer (prices)', 'Vastauksen koko (hinnat)'], hdr: ['Size of the HTTP headers of the answer', 'Vastauksen http-otsakkeiden koko'],
+  count: ['Requests to the source', 'Haut lähteestä'], answered: ['Answered price requests', 'Vastatut hintapyynnöt'],
+  daily: ['Tomorrow’s prices requested', 'Huomisen hinnat haetaan'], lastCheck: ['Latest check before midnight', 'Viimeisin tarkistus ennen keskiyötä'],
+  skipped: ['skipped (memory)', 'jätetty väliin (muisti)'], inRow: ['In a row', 'Peräkkäin'], total: ['In total', 'Yhteensä'],
+  last: ['Latest error', 'Viimeisin virhe'], next: ['Next try', 'Seuraava yritys'],
+  started: ['Started', 'Käynnistetty'], mem: ['Memory', 'Muisti'], addon: ['Add-on', 'Add-on'], busy: ['Request in progress', 'Haku käynnissä'],
+  updated: ['Updated', 'Päivitetty'], every: ['updated every minute', 'päivittyy minuutin välein'],
+  noKey: ['No key: anyone in the network can use the proxy', 'Ei avainta: kuka tahansa verkossa voi käyttää proxya'],
+  closed: ['No port of the proxy is open (Network in the configuration)', 'Yksikään proxyn portti ei ole auki (Verkko asetuksissa)'],
+  bytes: ['characters', 'merkkiä'], at: ['at', 'klo'], back: ['← Back', '← Takaisin']
+};
+const t = (k) => (T[k] || [k, k])[FI ? 1 : 0];
+document.documentElement.lang = FI ? 'fi' : 'en';
+document.title = document.getElementById('title').textContent = t('title');
+document.querySelectorAll('[data-t]').forEach(e => e.textContent = t(e.dataset.t));
+
+const loc = FI ? 'fi-FI' : 'en-GB';
+const time = (ts) => ts ? new Date(Math.abs(ts) * 1000).toLocaleString(loc, { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }) : '-';
+const hm = (ts) => new Date(ts * 1000).toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' });
+/** End of a period: only the time on the same day, otherwise with the date */
+const until = (a, b) => new Date(a * 1000).toDateString() === new Date(b * 1000).toDateString() ? hm(b) : time(b);
+const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+/** Tomorrow's prices are requested at 13:30 CET + the delay of the proxy: as the time of the area (EET = CET + 1 h, also in summer) */
+const daily = (s) => {
+  const m = 13 * 60 + 30 + Math.round((s.delay || 0) / 60) + (s.tz === 2 ? 60 : 0);
+  const hhmm = `${String(Math.floor(m / 60) % 24).padStart(2, '0')}${FI ? '.' : ':'}${String(m % 60).padStart(2, '0')}`;
+  return `${t('at')} ${hhmm} (${s.tz === 2 ? 'EET' : 'CET'})`;
+};
+/** Duration: measured in whole milliseconds, so 0 means under a millisecond */
+const ms = (v) => v == null ? '-' : v < 1 ? '< 1 ms' : `${v} ms`;
+const rows = (id, list) => document.getElementById(id).innerHTML = list.map(([a, b]) => `<tr><td>${esc(a)}</td><td>${b}</td></tr>`).join('');
+
+let addr = '', masked = '', shown = false;
+const showAddr = () => { document.getElementById('addr').textContent = shown ? addr : masked; document.getElementById('show').textContent = t(shown ? 'hide' : 'show'); };
+document.getElementById('show').onclick = () => { shown = !shown; showAddr(); };
+document.getElementById('copy').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(addr);
+  } catch (e) {
+    //Clipboard API not allowed in the frame: select the text for copying by hand
+    shown = true; showAddr();
+    const r = document.createRange(); r.selectNodeContents(document.getElementById('addr'));
+    const s = getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand('copy');
+  }
+  const b = document.getElementById('copy'); b.textContent = t('copied'); setTimeout(() => b.textContent = t('copy'), 1500);
+};
+
+async function update() {
+  let d;
+  try {
+    d = await (await fetch('status.json', { cache: 'no-store' })).json();
+  } catch (e) {
+    rows('state', [[t('status'), `<span class="badge bad">${t('noanswer')}</span>`]]);
+    return;
+  }
+  const c = d.conf || {}, p = d.proxy || {}, s = p.status || {};
+  document.getElementById('ver').textContent = `${t('addon')} ${c.version || '?'} - proxy ${s.v || '?'}`;
+  //Back to the page of the add-on: a redirect of Home Assistant (My Home Assistant), kept working when its pages move.
+  //Without a host: the same address as Home Assistant has in the browser (name, IP address or remote address)
+  const back = document.getElementById('back');
+  if (c.slug) back.href = '/_my_redirect/supervisor_addon?addon=' + encodeURIComponent(c.slug);
+  back.hidden = !c.slug;
+
+  const badge = !p.ok ? `<span class="badge bad">${esc(p.error || t('noanswer'))}</span>`
+    : s.stop ? `<span class="badge bad">${t('settingErr')}: ${esc(s.stop)}</span>`
+    : s.err ? `<span class="badge warn">${t('error')}</span>`
+    : !(s.days || []).length ? `<span class="badge warn">${t('starting')}</span>` : `<span class="badge ok">${t('ok')}</span>`;
+  rows('state', [
+    [t('status'), badge + (s.busy ? ` <span class="sub">${t('busy')}</span>` : '')],
+    [t('source'), esc(`${s.src || c.source || '?'} ${s.area || c.area || ''}`)],
+    [t('tz'), s.tz === 2 ? 'EET' : s.tz === 1 ? 'CET' : '-'],
+    //Settings not written yet (the add-on did not start): unknown, not "no"
+    [t('key'), c.version ? t(c.key ? 'yes' : 'no') : '-'],
+    [t('https'), c.version ? t(c.tls ? 'on' : 'off') : '-'],
+    [t('recheck'), c.version ? t(c.recheck ? 'on' : 'off') : '-'],
+    [t('mem'), s.mem && s.mem[0] ? `${(s.mem[0] / 1048576).toFixed(1)} MB` : '-'],
+    [t('started'), time(s.up)]
+  ]);
+
+  addr = c.addr || '';
+  masked = addr.replace(/k=[^&]+/, 'k=****-****-****');
+  showAddr();
+  document.getElementById('addrNote').textContent = !addr ? t('closed') : !c.key ? t('noKey') : '';
+
+  const days = s.days || [];
+  document.getElementById('days').innerHTML = days.length
+    ? `<tr><th>${t('day')}</th><th>${t('prices')}</th><th>${t('slot')}</th><th>${t('period')}</th><th>${t('fetched')}</th></tr>`
+      + days.map(x => `<tr><td>${esc(x.d)}</td><td>${x.n}</td><td>${x.sl / 60} min</td><td>${time(x.st)} - ${until(x.st, x.end)}</td><td>${time(x.ts)}</td></tr>`).join('')
+    : `<tr><td>${t('none')}</td></tr>`;
+
+  rows('fetch', [
+    [t('lastOk'), time(s.ts)],
+    [t('durReq'), ms(s.reqMs)],
+    [t('durParse'), ms(s.parseMs)],
+    [t('size'), `${s.bytes ?? '-'} ${t('bytes')}`],
+    [t('hdr'), `${s.fH ?? '-'} ${t('bytes')}`],
+    [t('count'), `${s.np ?? '-'}`],
+    [t('answered'), `${s.req ?? '-'}`],
+    [t('daily'), daily(s)],
+    [t('lastCheck'), s.rfTs < 0 ? `${time(s.rfTs)} - ${t('skipped')}` : time(s.rfTs)]
+  ]);
+
+  rows('errors', [
+    [t('inRow'), `${s.err ?? '-'}`],
+    [t('total'), `${s.errTot ?? '-'}`],
+    [t('last'), s.errMsg ? `<span class="err">${esc(s.errMsg)}</span><br><span class="sub">${time(s.errTs)}</span>` : '-'],
+    [t('next'), s.next && s.next > d.t ? time(s.next) : '-'],
+    [t('settingErr'), s.stop ? `<span class="err">${esc(s.stop)}</span>` : '-']
+  ]);
+
+  document.getElementById('upd').textContent = `${t('updated')} ${new Date().toLocaleTimeString(loc)} (${t('every')})`;
+}
+update();
+setInterval(update, 60000);
+</script>
+</body>
+</html>

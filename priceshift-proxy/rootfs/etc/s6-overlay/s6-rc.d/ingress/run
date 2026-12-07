@@ -1,0 +1,4 @@
+#!/command/with-contenv sh
+# (c) mattik-gh - https://github.com/mattik-gh - License: GNU Affero General Public License v3.0
+# Status page (Ingress) as an s6 service: restarted if it stops. Not as root (it only reads files and the proxy)
+exec s6-setuidgid nobody node /opt/ingress/ingress.js

@@ -1,0 +1,62 @@
+#include <tunables/global>
+
+# (c) mattik-gh - https://github.com/mattik-gh
+# License: GNU Affero General Public License v3.0
+# Part of PriceShift: https://github.com/mattik-gh/priceshift-for-shelly
+
+# AppArmor profile of the add-on (Home Assistant loads it and names it after the add-on).
+# Based on the example of the Home Assistant developer documentation: s6-overlay and bashio as there, plus what the
+# proxy needs. The container can't use other capabilities or network types than these.
+profile priceshift_proxy flags=(attach_disconnected,mediate_deleted) {
+  #include <abstractions/base>
+
+  # Files of the container (the add-on sees only its own container and the folders mapped to it: /data, /ssl)
+  file,
+  signal (send) set=(kill,term,int,hup,cont),
+
+  # s6-overlay (start of the container)
+  /init ix,
+  /bin/** ix,
+  /usr/bin/** ix,
+  /package/** ix,
+  /command/** ix,
+  /run/{s6,s6-rc*,service}/** ix,
+  /etc/services.d/** rwix,
+  /etc/cont-init.d/** rwix,
+  /etc/cont-finish.d/** rwix,
+  /etc/s6-overlay/** rix,
+  /run/{,**} rwk,
+  /dev/tty rw,
+
+  # bashio (run.sh) and the Supervisor API (settings, port, address)
+  /usr/lib/bashio/** ix,
+  /run.sh ix,
+  /tmp/** rwk,
+
+  # Key and self-signed certificate (/data), certificates of Home Assistant (/ssl, read only)
+  /data/** rw,
+  /ssl/** r,
+
+  # The proxy: Node.js (prices from Nord Pool / ENTSO-E over HTTPS, HTTP and HTTPS server), OpenSSL for the certificate
+  /usr/bin/node ix,
+  /usr/bin/openssl ix,
+  /opt/priceshift-proxy/** r,
+
+  # Status page (Ingress, service ingress): Node.js, its files, settings written by run.sh
+  /opt/ingress/** r,
+  /run/priceshift/** rw,
+
+  # run.sh: the certificate is copied for the user nobody (chown), and the proxy is started as nobody (s6-setuidgid).
+  # kill: s6 (root) stops the proxy and the status page (nobody) at a stop or restart - without it Docker waits its
+  # timeout (10 s) and kills the container
+  capability chown,
+  capability setuid,
+  capability setgid,
+  capability kill,
+
+  # Network: TCP (requests and the server) and UDP (name lookups)
+  network inet stream,
+  network inet6 stream,
+  network inet dgram,
+  network inet6 dgram,
+}

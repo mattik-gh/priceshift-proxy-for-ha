@@ -1,0 +1,31 @@
+configuration:
+  source:
+    name: Price source
+    description: nordpool, entso or energycharts. ENTSO-E needs your own token, which is free but needs a registration. Nord Pool and Energy-Charts need no registration.
+  area:
+    name: Bidding zone
+    description: The time zone comes from the area. In the drop-down list, the areas after PL (Poland), CZ ... GR, work with the sources entso and energycharts, MK only with entso and CH only with energycharts.
+  entso_token:
+    name: ENTSO-E token
+    description: Only with the source entso. Your own token of the ENTSO-E Transparency Platform.
+  key_required:
+    name: Key required
+    description: All requests need the key (recommended). Off = anyone in the network can use the proxy.
+  key:
+    name: Own key
+    description: Format xxxx-yyyy-zzzz (0-9, a-z). Empty = the add-on creates a key and keeps it. The address with the key is on the status page (Open web UI).
+  recheck:
+    name: Check before midnight
+    description: Tomorrow's prices are checked again before midnight (late corrections are rare).
+  tls:
+    name: HTTPS
+    description: Encrypted connection. Uses the certificate files below in /ssl, otherwise a self-signed certificate. The address starts with https://.
+  certfile:
+    name: Certificate (fullchain.pem)
+    description: File in /ssl (used with HTTPS).
+  keyfile:
+    name: Private key (privkey.pem)
+    description: File in /ssl (used with HTTPS).
+network:
+  8780/tcp: Price proxy, HTTP
+  8743/tcp: Price proxy, HTTPS (with the option HTTPS)

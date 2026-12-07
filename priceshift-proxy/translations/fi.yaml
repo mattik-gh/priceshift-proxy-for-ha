@@ -1,0 +1,31 @@
+configuration:
+  source:
+    name: Hintalähde
+    description: nordpool, entso tai energycharts. ENTSO-E tarvitsee oman tokenin, joka on maksuton mutta vaatii rekisteröitymisen. Nord Pool ja Energy-Charts eivät vaadi rekisteröitymistä.
+  area:
+    name: Hinta-alue
+    description: Aikavyöhyke tulee alueesta. Pudotusvalikossa PL:n (Puola) jälkeiset alueet CZ ... GR toimivat lähteillä entso ja energycharts, MK vain lähteellä entso ja CH vain lähteellä energycharts.
+  entso_token:
+    name: ENTSO-E-token
+    description: Vain lähteellä entso. Oma ENTSO-E Transparency Platformin token (security token).
+  key_required:
+    name: Avain vaaditaan
+    description: Kaikki pyynnöt tarvitsevat avaimen (suositus). Pois = kuka tahansa verkossa voi käyttää proxya.
+  key:
+    name: Oma avain
+    description: Muoto xxxx-yyyy-zzzz (0-9, a-z). Tyhjä = add-on luo avaimen ja säilyttää sen. Osoite avaimineen on tilasivulla (Avaa verkkokäyttöliittymä).
+  recheck:
+    name: Tarkistus ennen keskiyötä
+    description: Huomisen hinnat tarkistetaan uudelleen ennen keskiyötä (myöhäiset korjaukset ovat harvinaisia).
+  tls:
+    name: HTTPS
+    description: Salattu yhteys. Käyttää alla olevia varmennetiedostoja kansiosta /ssl, muuten itse allekirjoitettua varmennetta. Osoite alkaa https://.
+  certfile:
+    name: Varmenne (fullchain.pem)
+    description: Tiedosto kansiossa /ssl (HTTPS:llä).
+  keyfile:
+    name: Yksityinen avain (privkey.pem)
+    description: Tiedosto kansiossa /ssl (HTTPS:llä).
+network:
+  8780/tcp: Hintaproxy, HTTP
+  8743/tcp: Hintaproxy, HTTPS (valinnalla HTTPS)
