@@ -22,11 +22,14 @@ verkossa, Linuxiin myös asennusskriptillä. Ks. [proxyn ohje](https://github.co
 
 ## Asennus
 
-[![Lisää repositorio Home Assistantiisi](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fmattik-gh%2Fpriceshift-proxy-for-ha)
+[![Avaa lisäosa Home Assistantissasi](https://my.home-assistant.io/badges/supervisor_addon.svg)](https://my.home-assistant.io/redirect/supervisor_addon/?addon=63fd4fe4_priceshift_proxy&repository_url=https%3A%2F%2Fgithub.com%2Fmattik-gh%2Fpriceshift-proxy-for-ha)
 
-1. Lisää repositorio yllä olevalla painikkeella tai Home Assistantissa: **Asetukset > Sovellukset**
-   (lisäosat) **> kauppa**, valikko (kolme pistettä) **> Repositoriot**, lisää `https://github.com/mattik-gh/priceshift-proxy-for-ha`
-2. Asenna **PriceShift proxy**, aseta hinta-alue asetuksiin ja käynnistä.
+1. Yllä oleva painike lisää repositorion Home Assistantiin ja avaa lisäosan sivun.
+   Vaihtoehtoisesti repositorion voi lisätä käsin: Home Assistantissa **Asetukset > Sovellukset** (lisäosat) **> Asenna sovellus**,
+   valikko (kolme pistettä) **> Tietovarastot > Lisää**, anna osoite `https://github.com/mattik-gh/priceshift-proxy-for-ha`,
+   palaa takaisin ja lataa sivu uudelleen. Hae nimellä **PriceShift**.
+2. Asenna **PriceShift proxy**. Valitse asetuksissa hintalähde sekä hinta-alue, ja mikäli hintalähde on ENTSO-E, anna myös
+   oma ENTSO-E-token. Käynnistä lisäosa.
 3. Kopioi osoite avaimineen tilasivulta (**Avaa verkkokäyttöliittymä**: **Näytä** ja **Kopioi**) pääskriptin asetuksiin (ks. [DOCS.md](priceshift-proxy/DOCS.md#suomeksi)).
 
 ## Kehitys

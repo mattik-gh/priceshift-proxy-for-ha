@@ -22,11 +22,14 @@ own network, on Linux also with the install script. See the [README of the proxy
 
 ## Installation
 
-[![Add the repository to your Home Assistant](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fmattik-gh%2Fpriceshift-proxy-for-ha)
+[![Open the add-on in your Home Assistant](https://my.home-assistant.io/badges/supervisor_addon.svg)](https://my.home-assistant.io/redirect/supervisor_addon/?addon=63fd4fe4_priceshift_proxy&repository_url=https%3A%2F%2Fgithub.com%2Fmattik-gh%2Fpriceshift-proxy-for-ha)
 
-1. Add the repository with the button above, or in Home Assistant: **Settings > Apps** (add-ons)
-   **> store**, menu (three dots) **> Repositories**, add `https://github.com/mattik-gh/priceshift-proxy-for-ha`
-2. Install **PriceShift proxy**, set the bidding zone in the configuration and start it.
+1. The button above adds the repository to Home Assistant and opens the page of the add-on.
+   Alternatively, the repository can be added manually: in Home Assistant **Settings > Apps** (add-ons) **> Install app**,
+   menu (three dots) **> Repositories > Add**, enter `https://github.com/mattik-gh/priceshift-proxy-for-ha`, go back and
+   reload the page. Search for **PriceShift**.
+2. Install **PriceShift proxy**. In the configuration, choose the price source and the bidding zone, and with the source
+   ENTSO-E also enter your own ENTSO-E token. Start the add-on.
 3. Copy the address with the key from the status page (**Open web UI**: **Show** and **Copy**) to the settings of the main script (see [DOCS.md](priceshift-proxy/DOCS.md)).
 
 ## Development
