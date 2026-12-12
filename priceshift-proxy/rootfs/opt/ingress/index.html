@@ -5,7 +5,7 @@
   Part of PriceShift: https://github.com/mattik-gh/priceshift-for-shelly
 
   Status page of the add-on (Ingress): the technical state of the proxy and of its price source. No prices here
-  (they belong to the main script). Updated every minute. Finnish or English by the language of the browser.
+  (they belong to the main script). Updated every minute. English, Finnish or Swedish by the language of the user.
 -->
 <html>
 <head>
@@ -92,40 +92,76 @@ function language() {
   }
   return navigator.language || '';
 }
-const FI = language().toLowerCase().startsWith('fi');
+/** Languages of the page. Another language of the user: the first one (English) */
+const LANGS = ['en', 'fi', 'sv'];
+const LI = Math.max(0, LANGS.indexOf(language().toLowerCase().slice(0, 2)));
+const LANG = LANGS[LI];
+/** Texts in the order of LANGS. A missing text: the English one */
 const T = {
-  title: ['PriceShift proxy', 'PriceShift hintaproxy'], state: ['Overview', 'Yleistä'], address: ['Address for fetching the prices', 'Osoite hintojen hakuun'],
-  addrHelp: ['Set this address in the settings of the price control script on your Shelly devices.',
-    'Aseta tämä osoite Shelly-laitteiden PriceShift-skriptin asetuksiin.'],
-  cache: ['Prices in the cache', 'Hinnat välimuistissa'], fetch: ['Requests to the price source', 'Haut hintalähteestä'],
-  errors: ['Errors', 'Virheet'],
-  show: ['Show', 'Näytä'], hide: ['Hide', 'Piilota'], copy: ['Copy', 'Kopioi'], copied: ['Copied', 'Kopioitu'],
-  status: ['Status', 'Tila'], ok: ['OK', 'Kunnossa'], error: ['Error', 'Virhe'], starting: ['Starting', 'Käynnistyy'],
-  noanswer: ['The proxy does not answer', 'Proxy ei vastaa'], settingErr: ['Settings error', 'Asetusvirhe'],
-  source: ['Price source and area', 'Hintalähde ja alue'], tz: ['Time zone of the area', 'Alueen aikavyöhyke'],
-  key: ['Key required', 'Avain vaaditaan'], https: ['HTTPS', 'HTTPS'], recheck: ['Check before midnight', 'Tarkistus ennen keskiyötä'],
-  yes: ['yes', 'kyllä'], no: ['no', 'ei'], on: ['on', 'päällä'], off: ['off', 'pois'],
-  day: ['Delivery day (CET)', 'Toimituspäivä (CET)'], prices: ['Prices', 'Hintoja'], period: ['Period (local time)', 'Ajanjakso (paikallinen aika)'],
-  fetched: ['Fetched', 'Haettu'], slot: ['Slot', 'Jakso'], none: ['No prices yet', 'Ei vielä hintoja'],
-  lastOk: ['Latest successful request', 'Viimeisin onnistunut haku'], durReq: ['Duration of the request', 'Haun kesto'],
-  durParse: ['Duration of the parsing', 'Jäsennyksen kesto'],
-  size: ['Size of the answer (prices)', 'Vastauksen koko (hinnat)'], hdr: ['Size of the HTTP headers of the answer', 'Vastauksen http-otsakkeiden koko'],
-  count: ['Requests to the source', 'Haut lähteestä'], answered: ['Answered price requests', 'Vastatut hintapyynnöt'],
-  daily: ['Tomorrow’s prices requested', 'Huomisen hinnat haetaan'], lastCheck: ['Latest check before midnight', 'Viimeisin tarkistus ennen keskiyötä'],
-  skipped: ['skipped (memory)', 'jätetty väliin (muisti)'], inRow: ['In a row', 'Peräkkäin'], total: ['In total', 'Yhteensä'],
-  last: ['Latest error', 'Viimeisin virhe'], next: ['Next try', 'Seuraava yritys'],
-  started: ['Started', 'Käynnistetty'], mem: ['Memory', 'Muisti'], addon: ['Add-on', 'Add-on'], busy: ['Request in progress', 'Haku käynnissä'],
-  updated: ['Updated', 'Päivitetty'], every: ['updated every minute', 'päivittyy minuutin välein'],
-  noKey: ['No key: anyone in the network can use the proxy', 'Ei avainta: kuka tahansa verkossa voi käyttää proxya'],
-  closed: ['No port of the proxy is open (Network in the configuration)', 'Yksikään proxyn portti ei ole auki (Verkko asetuksissa)'],
-  bytes: ['characters', 'merkkiä'], at: ['at', 'klo'], back: ['← Back', '← Takaisin']
+  title: ['PriceShift proxy', 'PriceShift hintaproxy', 'PriceShift prisproxy'],
+  state: ['Overview', 'Yleistä', 'Översikt'],
+  address: ['Address for fetching the prices', 'Osoite hintojen hakuun', 'Adress för att hämta priserna'],
+  addrHelp: ['Set this address in the settings of the price control script on your Shelly devices.', 'Aseta tämä osoite Shelly-laitteiden PriceShift-skriptin asetuksiin.', 'Ange den här adressen i inställningarna för PriceShift-skriptet på dina Shelly-enheter.'],
+  cache: ['Prices in the cache', 'Hinnat välimuistissa', 'Priser i cachen'],
+  fetch: ['Requests to the price source', 'Haut hintalähteestä', 'Hämtningar från priskällan'],
+  errors: ['Errors', 'Virheet', 'Fel'],
+  show: ['Show', 'Näytä', 'Visa'],
+  hide: ['Hide', 'Piilota', 'Dölj'],
+  copy: ['Copy', 'Kopioi', 'Kopiera'],
+  copied: ['Copied', 'Kopioitu', 'Kopierad'],
+  status: ['Status', 'Tila', 'Status'],
+  ok: ['OK', 'Kunnossa', 'OK'],
+  error: ['Error', 'Virhe', 'Fel'],
+  starting: ['Starting', 'Käynnistyy', 'Startar'],
+  noanswer: ['The proxy does not answer', 'Proxy ei vastaa', 'Proxyn svarar inte'],
+  settingErr: ['Settings error', 'Asetusvirhe', 'Inställningsfel'],
+  source: ['Price source and area', 'Hintalähde ja alue', 'Priskälla och område'],
+  tz: ['Time zone of the area', 'Alueen aikavyöhyke', 'Områdets tidszon'],
+  key: ['Key required', 'Avain vaaditaan', 'Nyckel krävs'],
+  https: ['HTTPS', 'HTTPS', 'HTTPS'],
+  recheck: ['Check before midnight', 'Tarkistus ennen keskiyötä', 'Kontroll före midnatt'],
+  yes: ['yes', 'kyllä', 'ja'],
+  no: ['no', 'ei', 'nej'],
+  on: ['on', 'päällä', 'på'],
+  off: ['off', 'pois', 'av'],
+  day: ['Delivery day (CET)', 'Toimituspäivä (CET)', 'Leveransdag (CET)'],
+  prices: ['Prices', 'Hintoja', 'Priser'],
+  period: ['Period (local time)', 'Ajanjakso (paikallinen aika)', 'Period (lokal tid)'],
+  fetched: ['Fetched', 'Haettu', 'Hämtad'],
+  slot: ['Slot', 'Jakso', 'Intervall'],
+  none: ['No prices yet', 'Ei vielä hintoja', 'Inga priser ännu'],
+  lastOk: ['Latest successful request', 'Viimeisin onnistunut haku', 'Senaste lyckade hämtning'],
+  durReq: ['Duration of the request', 'Haun kesto', 'Hämtningens längd'],
+  durParse: ['Duration of the parsing', 'Jäsennyksen kesto', 'Tolkningens längd'],
+  size: ['Size of the answer (prices)', 'Vastauksen koko (hinnat)', 'Svarets storlek (priser)'],
+  hdr: ['Size of the HTTP headers of the answer', 'Vastauksen http-otsakkeiden koko', 'Storlek på svarets HTTP-huvuden'],
+  count: ['Requests to the source', 'Haut lähteestä', 'Hämtningar från källan'],
+  answered: ['Answered price requests', 'Vastatut hintapyynnöt', 'Besvarade prisförfrågningar'],
+  daily: ['Tomorrow’s prices requested', 'Huomisen hinnat haetaan', 'Morgondagens priser hämtas'],
+  lastCheck: ['Latest check before midnight', 'Viimeisin tarkistus ennen keskiyötä', 'Senaste kontroll före midnatt'],
+  skipped: ['skipped (memory)', 'jätetty väliin (muisti)', 'hoppades över (minne)'],
+  inRow: ['In a row', 'Peräkkäin', 'I rad'],
+  total: ['In total', 'Yhteensä', 'Totalt'],
+  last: ['Latest error', 'Viimeisin virhe', 'Senaste fel'],
+  next: ['Next try', 'Seuraava yritys', 'Nästa försök'],
+  started: ['Started', 'Käynnistetty', 'Startad'],
+  mem: ['Memory', 'Muisti', 'Minne'],
+  addon: ['Add-on', 'Add-on', 'App'],
+  busy: ['Request in progress', 'Haku käynnissä', 'Hämtning pågår'],
+  updated: ['Updated', 'Päivitetty', 'Uppdaterad'],
+  every: ['updated every minute', 'päivittyy minuutin välein', 'uppdateras varje minut'],
+  noKey: ['No key: anyone in the network can use the proxy', 'Ei avainta: kuka tahansa verkossa voi käyttää proxya', 'Ingen nyckel: vem som helst i nätverket kan använda proxyn'],
+  closed: ['No port of the proxy is open (Network in the configuration)', 'Yksikään proxyn portti ei ole auki (Verkko asetuksissa)', 'Ingen port för proxyn är öppen (Nätverk i konfigurationen)'],
+  bytes: ['characters', 'merkkiä', 'tecken'],
+  at: ['at', 'klo', 'kl.'],
+  back: ['← Back', '← Takaisin', '← Tillbaka']
 };
-const t = (k) => (T[k] || [k, k])[FI ? 1 : 0];
-document.documentElement.lang = FI ? 'fi' : 'en';
+const t = (k) => { const v = T[k] || [k]; return v[LI] || v[0]; };
+document.documentElement.lang = LANG;
 document.title = document.getElementById('title').textContent = t('title');
 document.querySelectorAll('[data-t]').forEach(e => e.textContent = t(e.dataset.t));
 
-const loc = FI ? 'fi-FI' : 'en-GB';
+const loc = { en: 'en-GB', fi: 'fi-FI', sv: 'sv-SE' }[LANG];
 const time = (ts) => ts ? new Date(Math.abs(ts) * 1000).toLocaleString(loc, { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }) : '-';
 const hm = (ts) => new Date(ts * 1000).toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' });
 /** End of a period: only the time on the same day, otherwise with the date */
@@ -134,7 +170,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;
 /** Tomorrow's prices are requested at 13:30 CET + the delay of the proxy: as the time of the area (EET = CET + 1 h, also in summer) */
 const daily = (s) => {
   const m = 13 * 60 + 30 + Math.round((s.delay || 0) / 60) + (s.tz === 2 ? 60 : 0);
-  const hhmm = `${String(Math.floor(m / 60) % 24).padStart(2, '0')}${FI ? '.' : ':'}${String(m % 60).padStart(2, '0')}`;
+  const hhmm = `${String(Math.floor(m / 60) % 24).padStart(2, '0')}${LANG === 'fi' ? '.' : ':'}${String(m % 60).padStart(2, '0')}`;
   return `${t('at')} ${hhmm} (${s.tz === 2 ? 'EET' : 'CET'})`;
 };
 /** Duration: measured in whole milliseconds, so 0 means under a millisecond */

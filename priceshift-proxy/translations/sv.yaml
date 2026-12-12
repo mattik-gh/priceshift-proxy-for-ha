@@ -1,0 +1,31 @@
+configuration:
+  source:
+    name: Priskälla
+    description: nordpool, entso eller energycharts. ENTSO-E kräver en egen token, som är gratis men kräver registrering. Nord Pool och Energy-Charts kräver ingen registrering.
+  area:
+    name: Elområde
+    description: Tidszonen kommer från området. I listan fungerar områdena efter PL (Polen), CZ ... GR, med källorna entso och energycharts, MK endast med entso och CH endast med energycharts.
+  entso_token:
+    name: ENTSO-E-token
+    description: Endast med källan entso. Din egen token för ENTSO-E Transparency Platform (security token).
+  key_required:
+    name: Nyckel krävs
+    description: Alla förfrågningar kräver nyckeln (rekommenderas). Av = vem som helst i nätverket kan använda proxyn.
+  key:
+    name: Egen nyckel
+    description: Format xxxx-yyyy-zzzz (0-9, a-z). Tomt = appen skapar en nyckel och behåller den. Adressen med nyckeln finns på statussidan (Öppna webbgränssnittet).
+  recheck:
+    name: Kontroll före midnatt
+    description: Morgondagens priser kontrolleras igen före midnatt (sena korrigeringar är sällsynta).
+  tls:
+    name: HTTPS
+    description: Krypterad anslutning. Använder certifikatfilerna nedan i /ssl, annars ett självsignerat certifikat. Adressen börjar med https://.
+  certfile:
+    name: Certifikat (fullchain.pem)
+    description: Fil i /ssl (används med HTTPS).
+  keyfile:
+    name: Privat nyckel (privkey.pem)
+    description: Fil i /ssl (används med HTTPS).
+network:
+  8780/tcp: Prisproxy, HTTP
+  8743/tcp: Prisproxy, HTTPS (med alternativet HTTPS)

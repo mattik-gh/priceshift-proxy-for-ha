@@ -2,6 +2,11 @@
 
 The add-on has its own version. Each version tells the version of the proxy in it (PriceShift, before shelly-porssisahko).
 
+## 1.1.0
+
+- Swedish: the settings and the status page in Swedish when Home Assistant is in Swedish. Other languages than Finnish
+  and Swedish: English as before. The documentation stays in English and Finnish
+
 ## 1.0.0
 
 - First published version: no longer shown as experimental in Home Assistant

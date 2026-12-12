@@ -93,6 +93,12 @@ check "status.json: proxy vastaa ja tila mukana" '[ "$(jq -r ".proxy.ok" <<<"$ST
 check "status.json: add-onin versio, osoite ja avain" '[ "$(jq -r ".conf.version" <<<"$ST")" = 0.0.0-test ] && [ "$(jq -r ".conf.key" <<<"$ST")" = "$KEY" ] && jq -r ".conf.addr" <<<"$ST" | grep -q "http://192.168.1.50:8780/prices?k=$KEY"'
 check "takaisin-linkin tunniste tilasivun asetuksissa, linkki sivulla" '[ "$(docker exec -u nobody px-addon cat /run/priceshift/ingress.json | jq -r .slug)" = local_priceshift_proxy ] && docker exec px-addon curl -s http://127.0.0.1:8099/ | grep -q "/_my_redirect/supervisor_addon?addon="'
 check "tilasivun kieli Home Assistantin käyttäjän kielestä, selaimen kieli varalla" 'P="$(docker exec px-addon curl -s http://127.0.0.1:8099/)" && grep -q "window.top.document.documentElement.lang" <<<"$P" && grep -q "return navigator.language" <<<"$P"'
+for L in fi sv; do
+  check "asetusten käännös $L.yaml: samat kohdat kuin en.yaml" \
+    'diff <(grep -o "^ *[^ :]*:" "$DIR/priceshift-proxy/translations/en.yaml") <(grep -o "^ *[^ :]*:" "$DIR/priceshift-proxy/translations/$L.yaml") >/dev/null'
+done
+check "tilasivun tekstit kaikilla kielillä (en, fi, sv)" \
+  'node -e "const s=require(\"fs\").readFileSync(process.argv[1],\"utf8\");const b=s.slice(s.indexOf(\"const T = {\"),s.indexOf(\"};\",s.indexOf(\"const T = {\")));const r=b.match(/^  \\w+: \\[.*\\],?$/gm);process.exit(r.length>50&&r.every(x=>x.split(\"\x27, \x27\").length===3)?0:1)" "$DIR/priceshift-proxy/rootfs/opt/ingress/index.html"'
 check "sivu tarjoillaan" 'docker exec px-addon curl -s http://127.0.0.1:8099/ | grep -q "PriceShift proxy"'
 check "muualta (ei Supervisor) 403" '[ "$(docker exec px-sup node -e "fetch(\"http://px-addon:8099/status.json\").then(r=>console.log(r.status))")" = 403 ]'
 check "asetustiedosto vain proxyn käyttäjälle" '[ "$(docker exec px-addon stat -c "%U %a" /run/priceshift/ingress.json)" = "nobody 600" ]'
