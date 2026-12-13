@@ -30,6 +30,7 @@ for f in $FILES; do
 done
 
 # Version and build id of the proxy: write them to CHANGELOG.md with the new version of the add-on (the add-on has its own version)
-V="$(grep -o 'let VERSION = "[^"]*"' "$DEST/proxy-nordpool.js" | cut -d'"' -f2)"
-B="$(grep -o 'b: "[0-9a-f]\{7\}"' "$DEST/proxy-nordpool.js" | cut -d'"' -f2)"
+#The published proxy is compacted (let VERSION="...", b:"..."), the source has spaces
+V="$(grep -o 'let VERSION *= *"[^"]*"' "$DEST/proxy-nordpool.js" | cut -d'"' -f2)"
+B="$(grep -o 'b: *"[0-9a-f]\{7\}"' "$DEST/proxy-nordpool.js" | cut -d'"' -f2)"
 echo "Copied: $FILES (proxy $V, build ${B:-?})"

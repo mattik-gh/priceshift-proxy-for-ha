@@ -3,7 +3,7 @@
 # Own version of the add-on (0.x during development, 1.0.0 when published). The version of the proxy in it is in
 # CHANGELOG.md and in the start line of the log
 name: PriceShift proxy
-version: "1.0.0"
+version: "1.1.0"
 slug: priceshift_proxy
 description: Day-ahead electricity prices from Nord Pool, ENTSO-E or Energy-Charts for the PriceShift script. For use in your own network.
 url: https://github.com/mattik-gh/priceshift-proxy-for-ha

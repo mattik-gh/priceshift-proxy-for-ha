@@ -6,6 +6,8 @@ The add-on has its own version. Each version tells the version of the proxy in i
 
 - Swedish: the settings and the status page in Swedish when Home Assistant is in Swedish. Other languages than Finnish
   and Swedish: English as before. The documentation stays in English and Finnish
+- Proxy 11.1.0 (build b7061fc), the version published with PriceShift 11.1.0: no functional changes in Home Assistant,
+  the version is the same as PriceShift's. The code part of the proxy files is compacted
 
 ## 1.0.0
 

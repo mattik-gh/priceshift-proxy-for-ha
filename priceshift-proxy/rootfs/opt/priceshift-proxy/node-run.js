@@ -121,7 +121,8 @@ function start(opts) {
   const log = (s) => out(token ? String(s).split(token).join('***') : s);
   const code = opts.code || fs.readFileSync(opts.script, 'utf8');
   //User-Agent of the requests as usual: product/version (comment). On a Shelly, the device sets its own
-  const userAgent = `priceshift/${(code.match(/\blet VERSION = "([^"]+)"/) || [])[1] || '?'} (Node.js)`;
+  //v11.1: the published script is compacted (let VERSION="..."), the source has spaces
+  const userAgent = `priceshift/${(code.match(/\blet VERSION ?= ?"([^"]+)"/) || [])[1] || '?'} (Node.js)`;
   const endpoints = {};
   const timers = new Set();
   //v11: device-specific delay from an id of this computer (before: from its name)
@@ -353,8 +354,8 @@ if (require.main === module) {
   start({ config, port, host: a.host || '0.0.0.0', script, tls, id: a.id }).then(({ port, tlsPort }) => {
     //Version and build id of the script (see v and b in the status)
     const code = fs.readFileSync(script, 'utf8');
-    const v = (code.match(/\blet VERSION = "([^"]+)"/) || [])[1] || '?';
-    const b = (code.match(/\bb: "([0-9a-f]{7}|__BUILD__)"/) || [])[1] || '?';
+    const v = (code.match(/\blet VERSION ?= ?"([^"]+)"/) || [])[1] || '?';
+    const b = (code.match(/\bb: ?"([0-9a-f]{7}|__BUILD__)"/) || [])[1] || '?';
     //The key is not printed (the log may be read by others): it is in PROXY_KEY
     const k = config.key ? '?k=<PROXY_KEY>' : ' (no key)';
     const short = a['show-address'] === 'false';
